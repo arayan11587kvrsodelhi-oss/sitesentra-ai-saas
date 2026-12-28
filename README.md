@@ -1,12 +1,13 @@
+[README.md](https://github.com/user-attachments/files/36938355/README.md)
 # SiteSentra — Website Security Intelligence
 
 **Observe the configuration. Understand the evidence. Know the limitations.**
 
-SiteSentra is a website security configuration assessment tool that examines publicly observable HTTP(S) security settings and presents its findings with supporting evidence, practical remediation guidance, and clearly stated limitations.
+SiteSentra is a website security configuration assessment tool that examines publicly observable HTTP(S) security settings and presents findings with supporting evidence, practical remediation guidance, and clearly stated limitations.
 
-It focuses on what can actually be observed from an unauthenticated external request—not on claiming that a website is completely secure.
+It focuses on what can actually be observed through bounded, unauthenticated external requests—not on claiming that a website is completely secure.
 
-**Live Demo:** https://sitesentra-ai-saas-lime.vercel.app/  
+**Live Demo:** https://sitesentra-ai-saas-lime.vercel.app/
 **GitHub Repository:** https://github.com/arayan11587kvrsodelhi-oss/sitesentra-ai-saas
 
 ---
@@ -204,3 +205,214 @@ sitesentra-ai-saas/
 ├── .env.example
 ├── STAGE_LOG.md
 └── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- A Neon PostgreSQL database
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/arayan11587kvrsodelhi-oss/sitesentra-ai-saas.git
+cd sitesentra-ai-saas
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Configure the required database connection:
+
+```env
+DATABASE_URL="your_neon_postgresql_connection_string"
+```
+
+Review `.env.example` for the complete list of supported configuration variables.
+
+Never commit real credentials, database URLs, session secrets, or other sensitive environment values.
+
+### 4. Apply Database Schema
+
+Use the database migration or schema workflow configured by the project.
+
+If the project is configured to use Drizzle Kit for schema synchronization, the command may be:
+
+```bash
+npx drizzle-kit push
+```
+
+Review the generated changes and confirm the target database before applying them. Do not run schema synchronization blindly against production.
+
+### 5. Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+## Environment Configuration
+
+The application uses environment variables to configure database access, authentication limits, and scanner resource controls.
+
+Confirm the exact defaults and required status against `.env.example` before deployment.
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `SESSION_TTL_SECONDS` | Session lifetime |
+| `AUTH_RATE_LIMIT_WINDOW_MINUTES` | Authentication rate-limit window |
+| `AUTH_LOGIN_MAX_PER_WINDOW` | Maximum login attempts per window |
+| `AUTH_SIGNUP_MAX_PER_WINDOW` | Maximum signup attempts per window |
+| `SCAN_RATE_LIMIT_MAX_PER_WINDOW` | Maximum scans per rate-limit window |
+| `SCAN_RATE_LIMIT_WINDOW_MINUTES` | Scan rate-limit window |
+| `SCANNER_MAX_CONCURRENT_REQUESTS` | Maximum concurrent outbound requests |
+| `SCANNER_CONNECT_TIMEOUT_MS` | Connection timeout |
+| `SCANNER_TOTAL_TIMEOUT_MS` | Total request timeout |
+| `SCANNER_SCAN_BUDGET_MS` | Maximum scan execution budget |
+| `SCANNER_MAX_RESPONSE_BYTES` | Maximum response size |
+
+Keep production credentials in the deployment platform's server-side environment configuration. Do not expose database credentials through `NEXT_PUBLIC_*` variables.
+
+## Verification
+
+Run the available project checks before submitting changes.
+
+### TypeScript
+
+```bash
+npm exec tsc -- --noEmit
+```
+
+### Lint
+
+```bash
+npm run lint
+```
+
+### Production Build
+
+```bash
+npm run build
+```
+
+### Automated Tests
+
+Run the test files that exist in the repository:
+
+```bash
+node --test tests/target-guard.test.ts tests/analyze.test.ts tests/password.test.ts tests/origin-policy.test.ts tests/attempt-limit.test.ts tests/tenant-isolation.test.ts
+```
+
+### Smoke Test
+
+Start the application:
+
+```bash
+npm run start
+```
+
+Then, in another terminal:
+
+```bash
+node scripts/smoke.mjs
+```
+
+A passing test verifies only the behavior covered by that test. It does not prove that the application or scanner is completely secure.
+
+## Deployment
+
+SiteSentra can be deployed using Vercel with the repository connected through GitHub.
+
+Before deploying:
+
+1. Configure the production database connection.
+2. Set the required server-side environment variables.
+3. Verify the production cookie configuration.
+4. Keep preview and production database environments separate.
+5. Confirm database migrations and schema compatibility.
+6. Run the production build.
+7. Review authentication, authorization, and scanner restrictions.
+8. Confirm that secrets are not exposed to the browser.
+
+**Live Application:** https://sitesentra-ai-saas-lime.vercel.app/
+
+## Responsible Use
+
+SiteSentra is intended for defensive security configuration assessment.
+
+Only scan websites that you own or have explicit permission to assess.
+
+Do not use the application to:
+
+- Probe systems without authorization.
+- Attempt exploitation or unauthorized access.
+- Evade access controls.
+- Perform denial-of-service activity.
+- Treat a configuration report as proof that a website is secure.
+
+A clean SiteSentra report means that the checks performed did not identify the evaluated configuration issues. It does not mean that the target has no vulnerabilities.
+
+## Limitations
+
+SiteSentra evaluates externally observable configuration. It cannot independently establish:
+
+- Whether application authentication is secure.
+- Whether business logic contains vulnerabilities.
+- Whether user data is handled correctly internally.
+- Whether the application has SQL injection or other exploitable flaws.
+- Whether server-side authorization is correctly implemented.
+- Whether dependencies contain exploitable vulnerabilities.
+- Whether infrastructure and internal network services are secure.
+- Whether a website is compliant with a particular security standard.
+
+The assessment should be treated as one input into a broader security review.
+
+## Contributing
+
+Contributions, bug reports, and suggestions are welcome.
+
+When submitting changes:
+
+1. Keep scanner checks evidence-based.
+2. Avoid reporting unsupported security conclusions.
+3. Include tests for new behavior.
+4. Preserve target validation and resource limits.
+5. Document limitations and assumptions.
+6. Avoid committing credentials or sensitive configuration.
+
+## License
+
+See the `LICENSE` file in this repository for licensing information.
+
+---
+
+**SiteSentra — Website Security Intelligence**
+
+*Measure what is observable. Report what the evidence supports.*

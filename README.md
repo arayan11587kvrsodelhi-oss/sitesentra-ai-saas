@@ -1,541 +1,206 @@
 # SiteSentra — Website Security Intelligence
 
-**Understand what your website exposes. See the evidence. Know what needs attention.**
+**Observe the configuration. Understand the evidence. Know the limitations.**
 
-SiteSentra is a website security configuration assessment tool that examines publicly observable HTTP(S) security settings and presents evidence-backed findings with remediation guidance.
+SiteSentra is a website security configuration assessment tool that examines publicly observable HTTP(S) security settings and presents its findings with supporting evidence, practical remediation guidance, and clearly stated limitations.
 
-It performs bounded, unauthenticated HTTP(S) requests to inspect:
+It focuses on what can actually be observed from an unauthenticated external request—not on claiming that a website is completely secure.
 
-- HTTPS availability and redirect behavior
-- TLS certificate and protocol information
-- HTTP security headers
-- Cookie security attributes
-- Other observable security configuration details
-
-Every finding includes supporting evidence, an explanation of its significance, and guidance on what can and cannot be concluded.
-
-> **Important:** SiteSentra is a configuration-observation tool, not a penetration-testing platform or a comprehensive vulnerability scanner. A clean report does not prove that a website is secure.
+**Live Demo:** https://sitesentra-ai-saas-lime.vercel.app/  
+**GitHub Repository:** https://github.com/arayan11587kvrsodelhi-oss/sitesentra-ai-saas
 
 ---
 
 ## Overview
 
-SiteSentra is designed around a simple principle:
+Website security depends on more than whether HTTPS is enabled. Security-related HTTP headers, TLS configuration, cookie attributes, and browser isolation policies also influence how a website handles common risks.
 
-**Security findings should explain what was observed, why it matters, and what the evidence cannot establish.**
+SiteSentra evaluates these publicly observable configurations and organizes the results into understandable findings.
 
-Rather than reducing a website's security posture to a single numerical score, SiteSentra presents individual observations with clear statuses and context.
+Each finding includes:
 
-### What SiteSentra provides
+- **Status:** The outcome of the individual check.
+- **Evidence:** The observed response or configuration value.
+- **Explanation:** What the result means.
+- **Remediation:** A practical recommendation where applicable.
+- **Limitations:** What the check cannot establish.
 
-| Feature | Description |
-| --- | --- |
-| Website security assessment | Examines publicly observable HTTP(S) configuration |
-| HTTPS and TLS inspection | Reports HTTPS availability, TLS protocol and certificate observations |
-| Security header analysis | Evaluates important HTTP security headers |
-| Cookie inspection | Examines observable cookie security attributes |
-| Evidence-backed findings | Provides raw observations and contextual explanations |
-| Remediation guidance | Suggests improvements for identified configuration weaknesses |
-| Scan history | Allows authenticated users to review previous assessments |
-| Individual reports | Provides details for previously stored scan results |
-| Methodology and limitations | Explains assessment scope and what checks cannot prove |
+SiteSentra is a configuration assessment tool. It is not a penetration-testing platform, exploit scanner, or guarantee of application security.
 
-### Security checks
+## Key Features
 
-Each scan records 14 checks covering:
+- **HTTPS Assessment** — Checks HTTPS availability and HTTP-to-HTTPS redirection.
+- **TLS Inspection** — Observes certificate and negotiated TLS protocol information.
+- **HTTP Security Headers** — Evaluates commonly recommended browser security headers.
+- **Cookie Configuration** — Examines observable cookie security attributes.
+- **Browser Isolation** — Checks selected cross-origin isolation and browser policy headers.
+- **Evidence-Based Findings** — Provides observed values rather than relying only on generic recommendations.
+- **Actionable Remediation** — Explains how identified configuration issues may be addressed.
+- **Explicit Limitations** — Distinguishes observable configuration from security properties that cannot be verified externally.
 
-1. HTTPS availability
-2. HTTP-to-HTTPS redirect behavior
-3. TLS certificate information
-4. TLS protocol version
-5. HTTP Strict Transport Security (HSTS)
-6. Content Security Policy (CSP), including checks for `unsafe-inline`, `unsafe-eval` and wildcard sources
-7. `X-Content-Type-Options`
-8. `Referrer-Policy`
-9. Framing protection
-10. `Permissions-Policy`
-11. Cookie security attributes
-12. Server information disclosure
-13. Cross-origin isolation headers
-14. Assessment scope and limitation notice
+## Security Checks
 
-The checks describe observable configuration, not the complete security of the target application.
+SiteSentra evaluates the following areas:
 
-### Finding statuses
+| Area | What is examined |
+|---|---|
+| HTTPS Availability | Whether the target is accessible over HTTPS |
+| HTTP-to-HTTPS Redirect | Whether HTTP requests are redirected to HTTPS |
+| TLS Certificate | Observable certificate validity and handshake information |
+| TLS Protocol | Negotiated TLS protocol version |
+| HSTS | HTTP Strict Transport Security configuration |
+| Content Security Policy | CSP presence and selected risky directives |
+| X-Content-Type-Options | MIME-sniffing protection |
+| Referrer-Policy | Referrer information handling |
+| Framing Protection | Protection against unwanted framing |
+| Permissions-Policy | Browser feature permissions configuration |
+| Cookie Attributes | Secure, HttpOnly, and SameSite attributes where observable |
+| Server Disclosure | Potentially unnecessary server information disclosure |
+| Cross-Origin Isolation | Selected cross-origin isolation headers |
+| Assessment Limitations | Scope and limitations of the external assessment |
 
-Every finding is assigned one of six statuses:
+The checks describe observable configuration. They do not establish whether an application is free from vulnerabilities.
+
+## Finding Statuses
+
+SiteSentra uses separate statuses to avoid presenting every observation as a vulnerability.
 
 | Status | Meaning |
-| --- | --- |
-| `pass` | The observed configuration meets the check's criteria |
-| `fail` | The observed configuration does not meet the check's criteria |
-| `warn` | The observation may require attention or further review |
-| `info` | An informational observation |
+|---|---|
+| `pass` | The observed configuration meets the check's expected condition |
+| `fail` | The observed configuration does not meet the expected condition |
+| `warn` | A configuration deserves attention but requires context |
+| `info` | Informational observation |
 | `not_applicable` | The check does not apply to the observed target |
 | `inconclusive` | Available evidence is insufficient for a reliable conclusion |
 
-**No numerical security score is generated.**
-
-A single score could imply a level of assurance that a limited, unauthenticated configuration assessment cannot provide.
-
----
+SiteSentra does not convert these findings into an overall security score. A numerical score could imply a level of assurance that a limited external configuration assessment cannot provide.
 
 ## Technology Stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js 16 App Router |
-| Language | TypeScript |
-| Styling | Tailwind CSS 4 |
-| Database | PostgreSQL |
-| Database ORM | Drizzle ORM |
-| Hosted database | Neon PostgreSQL |
-| Authentication | Custom server-side session implementation |
-| Password hashing | Node.js `scrypt` |
-| Networking | Node.js built-in HTTP, HTTPS, DNS and networking modules |
-| Testing | Node.js built-in test runner |
-| Deployment | Vercel |
+### Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
 
-### Runtime dependencies
+### Backend
+- Next.js App Router and API routes
+- Node.js
+- TypeScript
 
-Core authentication, cryptographic operations and scanner networking use Node.js built-in modules, including:
+### Database
+- Neon PostgreSQL
+- Drizzle ORM
 
-- `node:crypto`
-- `node:https`
-- `node:dns`
-- `node:net`
-
-The project does not add a separate runtime dependency for these core operations.
-
----
+### Testing
+- Node.js built-in test runner
+- TypeScript compiler
+- ESLint
 
 ## Architecture
 
-### Application architecture
+SiteSentra separates target validation, outbound HTTP communication, security analysis, authentication, and persistence.
 
-SiteSentra separates authentication, database access, scanner networking, finding analysis and persistence into dedicated modules.
+### Scanner Components
 
-```text
-                         SiteSentra
-                              |
-                 +------------+------------+
-                 |                         |
-             Web Interface             API Routes
-                 |                         |
-                 +------------+------------+
-                              |
-                 +------------+------------+
-                 |                         |
-             Authentication             Scanner
-                 |                         |
-          Session Validation        Target Validation
-                 |                         |
-                 |                    HTTP / HTTPS
-                 |                         |
-                 |                    Observations
-                 |                         |
-                 |                   Finding Analysis
-                 |                         |
-                 +------------+------------+
-                              |
-                       PostgreSQL
-                              |
-                         Scan Reports
-```
+| Component | Responsibility |
+|---|---|
+| `target-guard.ts` | URL validation, target restrictions, DNS validation, and redirect policy |
+| `http-client.ts` | Outbound HTTP communication, timeouts, response limits, and concurrency control |
+| `analyze.ts` | Analysis of collected configuration evidence |
+| `run-scan.ts` | Scan orchestration, rate limits, redaction, and report persistence |
 
-### Authentication and session management
+### Application Components
 
-The application uses a custom server-side session implementation with Neon PostgreSQL and Drizzle ORM.
+- Authentication and session management
+- Dashboard and scan history
+- API routes for scan operations
+- Database schema and persistence
+- Input validation and rate limiting
 
-**Password hashing**
+The scanner uses bounded, unauthenticated HTTP(S) requests to inspect public configuration. It does not require access to the target website's administrative interface or source code.
 
-- Uses Node.js `scrypt`.
-- Configuration: N=16384, r=8, p=1.
-- Derived key length: 64 bytes.
-- Uses a per-password random salt.
-- Passwords are not stored as plaintext.
+## Security Considerations
 
-**Session tokens**
+Security is part of the application design, not just the subject of the scanner.
 
-- Opaque 256-bit random tokens.
-- Cryptographically secure token generation.
-- Only SHA-256 token digests are stored in the database.
-- Session identity is resolved server-side.
+### Target Validation
 
-**Session cookies**
-
-- `HttpOnly`
-- `SameSite=Lax`
-- `Secure` in production
-- `Path=/`
-
-The Secure attribute is enabled when `NODE_ENV=production`.
-
-**Identity handling**
-
-User identity is derived from the authenticated server-side session rather than trusting a user ID supplied by the client.
-
-### Database and user-data isolation
-
-The application uses Neon PostgreSQL through Drizzle ORM.
-
-The database schema is maintained in:
-
-- `src/db/schema.ts`
-- `src/db/`
-
-User-owned scan records are scoped using the authenticated session's user ID in application queries.
-
-Relevant implementation locations include:
-
-- `src/app/api/scans/[id]/route.ts`
-- `src/app/dashboard/page.tsx`
-
-The repository also contains `supabase/schema.sql` as a separate SQL reference. Its presence does not mean that the running Neon application automatically enforces Supabase-style Row Level Security.
-
-Actual database isolation depends on the deployed database configuration, database roles, permissions and query implementation. The SQL reference should not be treated as proof of active production RLS enforcement.
-
----
-
-## Scanner Design
-
-The scanner is divided into dedicated modules to separate target validation, outbound networking, analysis and persistence.
-
-| Module | Responsibility |
-| --- | --- |
-| `target-guard.ts` | URL validation, target policy and network destination restrictions |
-| `http-client.ts` | Outbound HTTP(S) requests, timeouts and response limits |
-| `analyze.ts` | Converts observations into security findings |
-| `run-scan.ts` | Coordinates scans, quota checks, redaction and persistence |
-
-### Scanner safeguards
-
-The scanner is designed with controls intended to reduce unsafe outbound requests and abuse.
+The scanner includes safeguards intended to reduce the risk of requests being sent to unintended destinations.
 
 These include:
 
-- URL validation before scanning.
-- Restrictions on private and disallowed network destinations.
-- DNS resolution and destination validation.
-- Connection handling intended to reduce DNS-rebinding risks.
-- Redirect destination revalidation.
-- Connection and total request timeouts.
-- An overall scan time budget.
+- URL validation.
+- Restrictions on disallowed target addresses.
+- DNS resolution checks.
+- Redirect destination validation.
+- Bounded request execution.
+
+These controls are intended to reduce server-side request forgery (SSRF) risks. They should not be interpreted as proof that every possible network or DNS-based bypass has been eliminated.
+
+### Authentication and Sessions
+
+The authentication implementation uses password hashing and opaque session tokens.
+
+The implementation described by the project includes:
+
+- Scrypt-based password hashing with per-password salts.
+- Cryptographically generated session tokens.
+- SHA-256 digests for stored session-token lookup.
+- HTTP-only session cookies.
+- SameSite cookie configuration.
+- Secure cookies in production.
+- Server-side session validation.
+
+Authentication and session security depend on the complete implementation and deployment configuration. Review the source code and deployment settings before relying on these controls.
+
+### Rate Limiting and Resource Controls
+
+The application includes controls intended to limit abuse and resource consumption, including:
+
+- Authentication rate limits.
+- Scan rate limits.
+- Outbound request timeouts.
 - Response-size limits.
-- Rate limiting.
-- Concurrent request limits.
+- Scanner concurrency limits.
+- Scan execution budgets.
 
-These safeguards reduce risk but do not establish that every possible SSRF technique or network bypass has been eliminated.
+### Database Isolation
 
-### Assessment limitations
+SiteSentra uses Neon PostgreSQL with Drizzle ORM.
 
-SiteSentra focuses on publicly observable HTTP(S) configuration.
+Database access must enforce user ownership through the application's server-side query and authorization logic.
 
-It does not:
-
-- Authenticate to target websites.
-- Test authenticated application functionality.
-- Exploit vulnerabilities.
-- Perform comprehensive port scanning.
-- Audit application source code.
-- Verify business logic or authorization behavior.
-- Guarantee that a website is secure.
-
-A finding describes the evidence available to the scanner at the time of assessment.
-
----
-
-## Getting Started
-
-### Requirements
-
-Before running the project locally, make sure you have:
-
-- Node.js
-- npm
-- Git
-- A PostgreSQL database or Neon PostgreSQL connection
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/arayan11587kvrsodelhi-oss/sitesentra-ai-saas.git
-
-cd sitesentra-ai-saas
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure environment variables
-
-For PowerShell:
-
-```powershell
-Copy-Item .env.example .env.local
-```
-
-Open `.env.local` and configure the required values.
-
-At minimum, provide a valid PostgreSQL connection string through `DATABASE_URL`.
-
-Never commit real credentials or secret environment files.
-
-### 4. Prepare the database
-
-Apply the Drizzle schema:
-
-```bash
-npx drizzle-kit push
-```
-
-Use a development database when experimenting with schema changes. Review schema changes before applying them to production.
-
-### 5. Start the development server
-
-```bash
-npm run dev
-```
-
-Open the application:
-
-```text
-http://localhost:3000
-```
-
----
-
-## Verification and Testing
-
-SiteSentra includes TypeScript checks, linting, production builds, automated tests and a smoke-test script.
-
-### TypeScript
-
-```bash
-npm exec tsc -- --noEmit
-```
-
-### ESLint
-
-```bash
-npm run lint
-```
-
-### Production build
-
-```bash
-npm run build
-```
-
-### Unit tests
-
-The project uses Node.js's built-in test runner.
-
-```powershell
-node --test tests/target-guard.test.ts tests/analyze.test.ts tests/password.test.ts tests/origin-policy.test.ts tests/attempt-limit.test.ts tests/tenant-isolation.test.ts
-```
-
-### Database isolation test
-
-This test requires a reachable database and the database configuration expected by the SQL test.
-
-```powershell
-psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/rls-isolation.sql
-```
-
-A successful test should not be interpreted as proof of production RLS enforcement unless the deployed database roles and policies have also been verified.
-
-### Smoke test
-
-Start the application:
-
-```bash
-npm run start
-```
-
-In a separate terminal, execute:
-
-```bash
-node scripts/smoke.mjs
-```
-
-To test a different deployment:
-
-```powershell
-$env:BASE_URL="https://your-deployment-url"
-node scripts/smoke.mjs
-```
-
-A passing smoke test verifies only the application flows covered by that test. It does not prove that the application is secure.
-
----
-
-## Environment Variables
-
-See `.env.example` for the complete annotated configuration.
-
-| Variable | Purpose | Sensitive |
-| --- | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string | Yes |
-| `SESSION_TTL_SECONDS` | Session lifetime | No |
-| `AUTH_RATE_LIMIT_WINDOW_MINUTES` | Authentication rate-limit window | No |
-| `AUTH_LOGIN_MAX_PER_WINDOW` | Maximum login attempts per configured window | No |
-| `AUTH_SIGNUP_MAX_PER_WINDOW` | Maximum signup attempts per configured window | No |
-| `SCAN_RATE_LIMIT_MAX_PER_WINDOW` | Maximum scans per user per configured window | No |
-| `SCAN_RATE_LIMIT_WINDOW_MINUTES` | Scan rate-limit window | No |
-| `SCANNER_MAX_CONCURRENT_REQUESTS` | Maximum concurrent outbound requests | No |
-| `SCANNER_CONNECT_TIMEOUT_MS` | Connection timeout | No |
-| `SCANNER_TOTAL_TIMEOUT_MS` | Total request timeout | No |
-| `SCANNER_SCAN_BUDGET_MS` | Overall scan time budget | No |
-| `SCANNER_MAX_RESPONSE_BYTES` | Maximum response body size | No |
-
-Default values and validation behavior should be checked in `.env.example` and the corresponding source modules.
-
-Treat all credentials, tokens, connection strings and other secrets as sensitive. Keep server-side configuration out of client bundles and never expose secrets through `NEXT_PUBLIC_*` variables.
-
-The repository ignores `.env`, `.env.local` and environment-specific files other than `.env.example`.
-
----
-
-## Deployment
-
-SiteSentra can be deployed through Vercel using its GitHub repository.
-
-### Deployment steps
-
-1. Push the repository to GitHub.
-2. Import the repository into Vercel.
-3. Select the Next.js framework configuration.
-4. Configure the required environment variables.
-5. Set `DATABASE_URL` to the appropriate PostgreSQL database.
-6. Deploy the application.
-7. Verify application functionality and database connectivity.
-
-### Database environment separation
-
-Use separate databases for development, preview and production wherever possible.
-
-Preview deployments should not write to production data.
-
-Configure database credentials separately for each deployment environment.
-
-Never expose database credentials or other secrets through `NEXT_PUBLIC_*` variables.
-
-### Post-deployment verification
-
-Run the smoke test against the intended deployment:
-
-```powershell
-$env:BASE_URL="https://your-production-url"
-node scripts/smoke.mjs
-```
-
-A successful deployment does not establish that the application is secure. A passing smoke test verifies only the flows covered by the test.
-
----
+The presence of a SQL schema or RLS policy definition does not, by itself, establish that Row Level Security is actively enforced in a deployed Neon database. Database roles, ownership, policies, and runtime configuration must be verified separately.
 
 ## Project Structure
 
 ```text
-src/
-├── app/
-│   ├── api/
-│   │   ├── auth/
-│   │   └── scans/
-│   ├── dashboard/
-│   ├── login/
-│   ├── signup/
-│   └── ...
-├── components/
-├── db/
-│   ├── schema.ts
-│   └── ...
-└── lib/
-    ├── auth/
-    ├── scanner/
-    │   ├── target-guard.ts
-    │   ├── http-client.ts
-    │   ├── analyze.ts
-    │   └── run-scan.ts
-    ├── http.ts
-    └── rate-limit.ts
-
-scripts/
-└── smoke.mjs
-
-supabase/
-└── schema.sql
-
-tests/
-docs/
-└── SECURITY.md
-
-STAGE_LOG.md
-.env.example
-```
-
-This is a high-level view of the project. Refer to the repository for the complete and current file structure.
-
----
-
-## Responsible Use
-
-Only scan websites you own or have explicit permission to assess.
-
-SiteSentra is intended for:
-
-- Website owners reviewing their security configuration.
-- Developers learning about HTTP security headers and TLS.
-- Security learners exploring observable website security settings.
-- Defensive configuration reviews.
-
-Its results are limited to information observable through unauthenticated HTTP(S) requests.
-
-They should be treated as one input into a broader security assessment, not a replacement for penetration testing, source-code review, infrastructure review or professional security testing.
-
-For security-related concerns and responsible disclosure, see:
-
-[`docs/SECURITY.md`](./docs/SECURITY.md)
-
----
-
-## Contributing
-
-Contributions, bug reports and suggestions are welcome.
-
-When submitting a change:
-
-1. Explain the problem or proposed improvement.
-2. Keep changes focused and reviewable.
-3. Avoid introducing unsupported security claims.
-4. Include or update tests where appropriate.
-5. Document meaningful changes to scanner behavior and assessment limitations.
-
-Security-related changes should be supported by implementation evidence and appropriate testing.
-
----
-
-## License
-
-See [`LICENSE`](./LICENSE) for licensing information.
-
----
-
-## Project Links
-
-| Resource | Link |
-| --- | --- |
-| Live application | [SiteSentra](https://sitesentra-ai-saas-lime.vercel.app/) |
-| GitHub repository | [sitesentra-ai-saas](https://github.com/arayan11587kvrsodelhi-oss/sitesentra-ai-saas) |
-| Security documentation | [SECURITY.md](./docs/SECURITY.md) |
-
----
-
-<p align="center">
-  <strong>SiteSentra</strong>
-  <br />
-  Observe the configuration. Understand the evidence. Know the limitations.
-</p>
+sitesentra-ai-saas/
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   └── dashboard/
+│   ├── components/
+│   ├── db/
+│   │   └── schema.ts
+│   └── lib/
+│       ├── auth/
+│       ├── scanner/
+│       │   ├── target-guard.ts
+│       │   ├── http-client.ts
+│       │   ├── analyze.ts
+│       │   └── run-scan.ts
+│       ├── http.ts
+│       └── rate-limit.ts
+├── docs/
+│   └── SECURITY.md
+├── scripts/
+│   └── smoke.mjs
+├── tests/
+├── supabase/
+│   └── schema.sql
+├── .env.example
+├── STAGE_LOG.md
+└── README.md

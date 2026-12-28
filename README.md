@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36938355/README.md)
+[README.md](https://github.com/user-attachments/files/36938378/README.md)
 # SiteSentra — Website Security Intelligence
 
 **Observe the configuration. Understand the evidence. Know the limitations.**
